@@ -51,4 +51,25 @@ PS C:\tools> (Get-ADUser -Identity Will -Properties UserAccountControl).UserAcco
 
 Since the UserAccountControl bit `0x00200000` aka [ADS_UF_USE_DES_KEY_ONLY](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol#:~:text=0x00200000,types%20for%20keys.) is set, this account has DES keys that can be leveraged.
 
-Given this information, you can quickly determine which accounts are capable of using DES by querying for that bitmask and the removing it (ideally through the AD User interface).
+Given this information, you can quickly determine which accounts are capable of using DES by querying for that bitmask.
+
+
+```powershell
+PS C:\tools> Get-ADObject -Filter 'UserAccountControl -band 0x00200000'
+
+DistinguishedName                  Name ObjectClass ObjectGUID
+-----------------                  ---- ----------- ----------
+CN=will,CN=Users,DC=contoso,DC=com will user        94855577-97b3-43b7-9abb-073abec986b9
+```
+
+# Remediation
+
+Now that we have identified:
+
+1. The machines that have been configured to permit DES
+2. Accounts that have DES keys
+
+Remediation is a matter of doing the inverse.
+
+- Ensure that DES is not configured within the [Supported Encryption Types](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos)
+- [Disable DES keys](https://learn.microsoft.com/en-us/services-hub/unified/health/remediation-steps-ad/remove-the-highly-insecure-des-encryption-from-user-accounts) for any accounts that have it enabled
