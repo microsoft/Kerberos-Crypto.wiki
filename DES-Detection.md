@@ -22,7 +22,7 @@ CN=D3,CN=Computers,DC=contoso,DC=com          D3   computer    b3a7ef73-5f17-424
 
 Then remediation is as simple as removing DES as an allowed encryption type using the same GPO listed above.
 
-## Identifying accounts with DES keys
+# Identifying accounts with DES keys
 
 The second part of identification is related to the User Account Control (UAC) for the account. Since DES is not permitted by default in Windows environments, DES account keys are not created unless explicitly configured to do so. This configuration is handled through the [UserAccountControl](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol) attribute in AD.
 
