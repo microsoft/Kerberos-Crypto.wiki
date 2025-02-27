@@ -22,6 +22,10 @@ CN=D3,CN=Computers,DC=contoso,DC=com          D3   computer    b3a7ef73-5f17-424
 
 Then remediation is as simple as removing DES as an allowed encryption type using the same GPO listed above.
 
+## Caveat
+
+On Windows Server 2022 and older, DES is included as a part of the [DefaultDomainSupportedEncryptionTypes](https://support.microsoft.com/en-gb/topic/kb5021131-how-to-manage-the-kerberos-protocol-changes-related-to-cve-2022-37966-fd837ac3-cdec-4e76-a6ec-86e67501407d#:~:text=the%20Kerberos%20protocol%3A-,DefaultDomainSupportedEncTypes,-Registry%20key). On Windows Server 2025 and newer, DES is **NOT** included in this value.
+
 # Identifying accounts with DES keys
 
 The second part of identification is related to the User Account Control (UAC) for the account. Since DES is not permitted by default in Windows environments, DES account keys are not created unless explicitly configured to do so. This configuration is handled through the [UserAccountControl](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol) attribute in AD.
@@ -73,3 +77,4 @@ Remediation is a matter of doing the inverse.
 
 - Ensure that DES is not configured within the [Supported Encryption Types](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos)
 - [Disable DES keys](https://learn.microsoft.com/en-us/services-hub/unified/health/remediation-steps-ad/remove-the-highly-insecure-des-encryption-from-user-accounts) for any accounts that have it enabled
+- Ensure that the [DefaultDomainSupportedEncryptionTypes](https://support.microsoft.com/en-gb/topic/kb5021131-how-to-manage-the-kerberos-protocol-changes-related-to-cve-2022-37966-fd837ac3-cdec-4e76-a6ec-86e67501407d#:~:text=the%20Kerberos%20protocol%3A-,DefaultDomainSupportedEncTypes,-Registry%20key) does not include DES.
