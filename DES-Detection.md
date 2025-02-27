@@ -1,17 +1,15 @@
 # DES Detection
 
-Unlike some other ciphers within Kerberos, DES is not enabled by default and requires additional steps to be leveraged in an environment.
-
-There are two parts of identification.
+Unlike some other ciphers within Kerberos, DES is not enabled by default and requires additional steps to be leveraged in an environment. Because of this, DES detection is broken down into two parts.
 
 1. Which machines have enabled the DES ciphers as allowed encryption types?
 2. Which accounts have DES keys?
 
 ## Identifying machines with the DES ciphers enabled
 
-Starting with the first point, to leverage DES as a supported cipher, the DES needs to be enabled as an [allowed encryption type](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos) which is then propagated to the [`msDS-SupportedEncryptionTypes`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919).
+Starting with the first point, to leverage DES as a supported cipher, the DES needs to be configured as an [allowed encryption type](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos) which is then propagated to the [`msDS-SupportedEncryptionTypes`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) Active Directory (AD) attribute for the account.
 
-Meaning, if we want to quickly identify machines that are capable of leveraging DES, then we only need to query the `msDS-SupportedEncryptionTypes` attribute.
+Meaning, if we want to quickly identify machines that are capable of leveraging DES, then we only need to query the `msDS-SupportedEncryptionTypes` attribute for that bitmask.
 
 ```powershell
 PS C:\tools> Get-ADObject -Filter 'msds-SupportedEncryptionTypes -band 0x3'
@@ -24,16 +22,15 @@ CN=D3,CN=Computers,DC=contoso,DC=com          D3   computer    b3a7ef73-5f17-424
 
 Then remediation is as simple as removing DES as an allowed encryption type using the same GPO listed above.
 
-
 ## Identifying accounts with DES keys
 
-The second part of identification  the target account needs to have the User Access Control (UAC) bit for DES set to leverage DES keys.
+The second part of identification is related to the User Account Control (UAC) for the account. Since DES is not permitted by default in Windows environments, DES account keys are not created unless explicitly configured to do so. This configuration is handled through the [UserAccountControl](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol) attribute in AD.
 
 Within the Active Directory User properties window, it looks like this:
 
-![DES user account control window](DES-UAC1.png)
+![DES user account control window](images/DES-UAC1.png)
 
-Within the Active Directory database, this field is applied as a bitmask on the [UserAccountControl](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol) attribute:
+And this is what the property looks like when querying the attribute directly.
 
 ```powershell
 PS C:\tools> (Get-ADUser -Identity Will -Properties UserAccountControl)
@@ -52,6 +49,6 @@ PS C:\tools> (Get-ADUser -Identity Will -Properties UserAccountControl).UserAcco
 210200
 ```
 
-Where the bit is question is `0x00200000` aka [ADS_UF_USE_DES_KEY_ONLY](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol#:~:text=0x00200000,types%20for%20keys.).
+Since the UserAccountControl bit `0x00200000` aka [ADS_UF_USE_DES_KEY_ONLY](https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol#:~:text=0x00200000,types%20for%20keys.) is set, this account has DES keys that can be leveraged.
 
 Given this information, you can quickly determine which accounts are capable of using DES by querying for that bitmask and the removing it (ideally through the AD User interface).
