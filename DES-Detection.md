@@ -32,7 +32,7 @@ The second part of identification is related to the User Account Control (UAC) f
 
 Within the Active Directory User properties window, it looks like this:
 
-![DES user account control window](images/DES-UAC1.png)
+![DES user account control window](https://github.com/user-attachments/assets/187b68a6-c141-48e5-9b16-110487c03a84)
 
 And this is what the property looks like when querying the attribute directly.
 
