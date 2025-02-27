@@ -1,9 +1,11 @@
+# Overview
+
 Unlike some other ciphers within Kerberos, DES is not enabled by default and requires additional steps to be leveraged in an environment. Because of this, DES detection is broken down into two parts.
 
 1. Which machines have enabled the DES ciphers as allowed encryption types?
 2. Which accounts have DES keys?
 
-## Identifying machines with the DES ciphers enabled
+# Identifying machines with the DES ciphers enabled
 
 Starting with the first point, to leverage DES as a supported cipher, the DES needs to be configured as an [allowed encryption type](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos) which is then propagated to the [`msDS-SupportedEncryptionTypes`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) Active Directory (AD) attribute for the account.
 
