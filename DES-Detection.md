@@ -1,5 +1,3 @@
-# DES Detection
-
 Unlike some other ciphers within Kerberos, DES is not enabled by default and requires additional steps to be leveraged in an environment. Because of this, DES detection is broken down into two parts.
 
 1. Which machines have enabled the DES ciphers as allowed encryption types?
