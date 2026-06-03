@@ -24,6 +24,7 @@
  
 - [MS-KILE: Kerberos Protocol Extensions](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2a32282e-dd48-4ad9-a542-609804b02cc9)
 - [MS-KILE: Supported Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919)
+- [What's the deal with Kerb3961?](https://techcommunity.microsoft.com/blog/askds/whats-the-deal-with-kerb3961/4420109)
  
  ## Contributing
  
